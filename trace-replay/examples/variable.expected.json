@@ -1,0 +1,29 @@
+{
+  "capacity_blocks": 2,
+  "off": {
+    "tokens": 64,
+    "requests": 112,
+    "hits": 0,
+    "demand_reads": 112,
+    "prefetch_reads": 0,
+    "useful_prefetches": 0,
+    "wasted_prefetches": 0,
+    "total_reads": 112,
+    "peak_blocks": 2
+  },
+  "transition": {
+    "tokens": 64,
+    "requests": 112,
+    "hits": 41,
+    "demand_reads": 71,
+    "prefetch_reads": 56,
+    "useful_prefetches": 41,
+    "wasted_prefetches": 15,
+    "total_reads": 127,
+    "peak_blocks": 2
+  },
+  "transition_minus_off": {
+    "demand_reads": -41,
+    "total_reads": 15
+  }
+}
