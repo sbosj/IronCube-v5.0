@@ -1,29 +1,31 @@
-# IronCube-v5.0
+# IronCube 5.0
 
-**[IronCube Trace Replay](trace-replay/)** 是一个离线的混合专家模型（MoE）访问轨迹回放工具。它让开发者在同一组请求、相同缓存容量下，比较按需加载和预测预取的代价。
+**IronCube 5.0 是一个研发中的大语言模型系列。** 它探索如何让每个词元按需调用不同数量的软计算单元（Soft CU），并让这些单元在保留各自分工的同时交换信息。
 
-**IronCube Trace Replay** is a standalone, offline simulator for mixture-of-experts access traces. Compare demand loading with speculative prefetching under the same requests and cache budget. Python 3.10+ is sufficient. No model weights, cloud accounts or GPU are needed.
+**IronCube 5.0 is a family of large language models under development.** Its architecture explores per-token routing over a variable number of Soft CUs, information exchange across blocks, and predictive weight loading.
 
-## 快速运行 · Quick start
+[模型卡 · Model card](MODEL_CARD.md) · [研发进度](MODEL_CARD.md#研发进度) · [MIT 许可](LICENSE)
 
-在仓库根目录运行以下命令。Run from the repository root.
+## 模型怎样处理一个词元
 
-```sh
-cd trace-replay
-python3 replay.py examples/shift.json --capacity 2
-python3 -B -m unittest discover -s tests -v
-```
+在一个路由层里，共享单元处理通用特征，路由器根据当前词元的表示选择额外的计算单元。模型将两路结果合并，在指定的层间位置交换信息，再进入下一层。
 
-## 读懂预取的代价 · Reading the results
+| 机制 | 在模型中的作用 |
+| --- | --- |
+| 按需路由 | 同时决定调用哪些 Soft CU 和调用多少个。不同词元、不同层的激活参数量可以不同。 |
+| 信息交换 | 在多个层组的交界处融合上下文。实验分支支持在交换器内使用可学习的因果动态卷积（DCN）。 |
+| 分支预测与权重预取 | 参考历史访问记录，提前准备可能用到的权重。实际参与计算的单元仍由当前词元的路由结果决定。 |
 
-| Synthetic trace | Demand only | Demand after prediction | Prefetched | Total with prediction |
-| --- | ---: | ---: | ---: | ---: |
-| [Cycle](trace-replay/examples/cycle.json) | 64 | 5 | 59 | 64 |
-| [Shift](trace-replay/examples/shift.json) | 44 | 64 | 30 | 94 |
-| [Variable width](trace-replay/examples/variable.json) | 112 | 71 | 56 | 127 |
+## 研发与发布状态
 
-每组回放包含 64 个词元，缓存可以容纳两个等大块。第一组的 59 次预取全部用到了，总读取量持平。第二组中，预测错误还会挤掉有用的块，导致按需读取增加。第三组中，按需读取减少，总读取量却上升了。
+当前模型卡记录 **IronCube 5.0 Ultra 的 P8.1 研发快照**。已经完成小规模 CPU 测试，完整模型的训练效果、推理速度和独立基准成绩仍待验证。
 
-These are simulated block counts on synthetic traces. They do not measure hardware latency, model quality or training throughput. This release covers the replay tool, its examples and tests.
+本仓库公开模型设计说明和配套实验。模型主引擎、完整训练代码与模型权重尚未在这里发布，当前仓库无法直接运行 IronCube 对话或训练。
 
-[使用说明与指标定义](trace-replay/README.md) · [测试](trace-replay/tests/) · [MIT License](LICENSE)
+The public repository contains architecture notes and a companion experiment. The full model engine, training pipeline and weights have not been released here.
+
+## 配套工具 · Trace Replay
+
+[Trace Replay](trace-replay/) 是 IronCube 研发过程中衍生的独立工具。它用合成访问记录研究缓存和预取的代价。工具可以离线运行，实验结果只反映模拟读取次数。
+
+[工具说明与运行命令](trace-replay/README.md) · [合成样例](trace-replay/examples/) · [工具测试](trace-replay/tests/)
