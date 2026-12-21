@@ -1,4 +1,8 @@
-# IronCube Trace Replay
+# Trace Replay · IronCube 5.0 配套工具
+
+[返回 IronCube 5.0 大模型项目](../README.md) · [模型卡](../MODEL_CARD.md)
+
+Trace Replay 是开发 IronCube 5.0 时衍生的独立实验工具。它只回放访问记录，不加载模型权重，也不生成文本。
 
 一个只依赖 Python 标准库的 MoE 访问轨迹回放工具。当内存只能放下少数专家时，预测下次访问会把多少次加载提前，又会多读多少数据？
 
